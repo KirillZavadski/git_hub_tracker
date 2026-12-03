@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Release Tracker — Dashboard</title>
+    <title>GitHub Tracker — Репозитории</title>
     <style>
         :root {
-            --bg-color: #f7f6f2;        /* Pastel cream background */
-            --card-bg: #ffffff;         /* White card background */
-            --text-color: #4a4a4a;      /* Soft dark-grey text */
-            --accent-color: #8da47e;    /* Pastel olive-green */
-            --accent-hover: #79906b;    /* Hover state for accent */
-            --border-color: #e3e0db;    /* Border color */
+            --bg-color: #f7f6f2;
+            --card-bg: #ffffff;
+            --text-color: #4a4a4a;
+            --muted-color: #666666;
+            --accent-color: #8da47e;
+            --accent-hover: #79906b;
+            --border-color: #e3e0db;
+            --soft-bg: #faf9f6;
         }
 
         body {
@@ -20,659 +22,298 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
-            display: flex;
-            flex-direction: column;
             min-height: 100vh;
-            box-sizing: border-box;
         }
 
-        .main-container {
-            max-width: 900px;
-            width: 100%;
+        .wrapper {
+            max-width: 920px;
             margin: 0 auto;
-            padding: 30px 20px;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
+            padding: 32px 20px 60px;
             box-sizing: border-box;
         }
 
-        /* Top navigation panel */
-        .top-nav {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 16px 24px;
+        .topbar {
             display: flex;
-            align-items: center;
+            flex-wrap: wrap;
             justify-content: space-between;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            align-items: center;
+            gap: 16px;
             margin-bottom: 24px;
         }
 
-        /* Button + New (on the left) */
-        .new-btn {
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 18px;
+        .brand {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #3d3d3d;
+            letter-spacing: -0.5px;
+        }
+
+        .user-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
             font-size: 0.95rem;
+            color: var(--muted-color);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
             font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .new-btn:hover {
-            background-color: var(--accent-hover);
-        }
-
-        /* Title in the center */
-        .app-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #3d3d3d;
-            margin: 0;
-            letter-spacing: -0.5px;
-        }
-
-        /* Profile icon (on the right) */
-        .profile-link {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background-color: var(--bg-color);
+            background-color: var(--soft-bg);
             border: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            color: var(--text-color);
-            transition: background-color 0.2s;
+            color: var(--muted-color);
         }
 
-        .profile-link:hover {
-            background-color: #eeebe3;
+        .badge-token {
+            background-color: rgba(141, 164, 126, 0.16);
+            border-color: rgba(141, 164, 126, 0.45);
+            color: #556b47;
         }
 
-        .profile-link svg {
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
-        }
-
-        /* Auth buttons container for guest view */
-        .auth-buttons-top {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .auth-btn-top {
-            padding: 8px 14px;
+        .btn {
+            display: inline-block;
+            padding: 9px 14px;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 500;
             text-decoration: none;
             cursor: pointer;
-            transition: background-color 0.2s;
+            border: 1px solid transparent;
+            transition: background-color 0.2s, border-color 0.2s;
         }
 
-        .btn-register-top {
+        .btn-primary {
             background-color: var(--accent-color);
-            color: white;
-            border: none;
+            color: #ffffff;
         }
 
-        .btn-register-top:hover {
+        .btn-primary:hover {
             background-color: var(--accent-hover);
         }
 
-        .btn-login-top {
-            background-color: #eeebe3;
+        .btn-secondary {
+            background-color: var(--card-bg);
             color: var(--text-color);
-            border: 1px solid var(--border-color);
+            border-color: var(--border-color);
         }
 
-        .btn-login-top:hover {
-            background-color: #e3e0db;
+        .btn-secondary:hover {
+            background-color: var(--soft-bg);
         }
 
-        /* Services grid */
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 16px;
-            flex: 1;
-            align-content: start;
-        }
-
-        /* Service card */
-        .service-card {
+        .card {
             background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
             border-radius: 16px;
-            padding: 20px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 120px;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .service-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-        }
-
-        .service-info strong {
-            font-size: 1.1rem;
-            color: #3d3d3d;
-            display: block;
-            margin-bottom: 6px;
-            word-break: break-all;
-        }
-
-        .service-info a {
-            font-size: 0.85rem;
-            color: var(--accent-hover);
-            text-decoration: none;
-            word-break: break-all;
-        }
-
-        .service-info a:hover {
-            text-decoration: underline;
-        }
-
-        .card-footer {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 8px;
-            margin-top: 12px;
-            border-top: 1px solid #f0eee9;
-            padding-top: 8px;
-        }
-
-        .change-btn {
-            background: none;
-            border: none;
-            color: var(--accent-hover);
-            cursor: pointer;
-            font-size: 0.85rem;
-            padding: 4px 8px;
-            border-radius: 4px;
-            transition: background 0.2s;
-        }
-
-        .change-btn:hover {
-            background-color: #f2f5f0;
-        }
-
-        .delete-btn {
-            background: none;
-            border: none;
-            color: #d9534f;
-            cursor: pointer;
-            font-size: 0.85rem;
-            padding: 4px 8px;
-            border-radius: 4px;
-            transition: background 0.2s;
-        }
-
-        .delete-btn:hover {
-            background-color: #fdf2f2;
-        }
-
-        /* Welcome card for unauthenticated users (matching sketch) */
-        .welcome-card-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex: 1;
-            padding: 40px 0;
-        }
-
-        .welcome-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 50px 40px;
-            text-align: center;
-            max-width: 440px;
-            width: 100%;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-        }
-
-        .welcome-card h2 {
-            font-size: 2rem;
-            color: #3d3d3d;
-            margin-top: 0;
-            margin-bottom: 12px;
-            font-weight: 600;
-            letter-spacing: -0.5px;
-        }
-
-        .welcome-card p {
-            color: #888;
-            font-size: 1.05rem;
-            margin: 0;
-        }
-
-        /* Modal window */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(2px);
-        }
-
-        .modal {
-            background: var(--card-bg);
             padding: 24px;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 360px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
             box-sizing: border-box;
         }
 
-        .modal h3 {
-            margin-top: 0;
-            font-size: 1.2rem;
-            color: #3d3d3d;
-            margin-bottom: 16px;
-        }
-
-        .modal input, .modal select {
-            width: 100%;
-            padding: 10px 14px;
-            margin-bottom: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            background-color: #faf9f6;
-            box-sizing: border-box;
-            outline: none;
-            color: var(--text-color);
-            font-family: inherit;
-        }
-
-        .modal input:focus, .modal select:focus {
-            border-color: var(--accent-color);
-            background-color: #fff;
-        }
-
-        .modal-field-label {
-            font-size: 0.85rem;
-            color: #888;
-            display: block;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .modal-actions {
+        .filter-form {
             display: flex;
-            gap: 10px;
-            margin-top: 8px;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
-        .modal-actions button {
-            flex: 1;
-            padding: 10px;
+        .filter-form input {
+            flex: 1 1 240px;
+            padding: 11px 15px;
+            border: 1px solid var(--border-color);
             border-radius: 8px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            border: none;
-        }
-
-        .btn-cancel {
-            background-color: #eeebe3;
+            font-size: 0.98rem;
             color: var(--text-color);
+            background-color: var(--soft-bg);
+            outline: none;
+            box-sizing: border-box;
         }
 
-        .btn-cancel:hover {
-            background-color: #e3e0db;
+        .filter-form input:focus {
+            border-color: var(--accent-color);
+            background-color: #ffffff;
         }
 
-        .btn-submit {
-            background-color: var(--accent-color);
-            color: white;
+        .error-msg {
+            color: #d9534f;
+            font-size: 0.9rem;
+            background-color: #fdf2f2;
+            border: 1px solid #f5c6cb;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
         }
 
-        .btn-submit:hover {
-            background-color: var(--accent-hover);
+        .repo-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .repo-item {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 20px;
+            border-radius: 12px;
+            background-color: var(--soft-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        .repo-main {
+            max-width: 640px;
+        }
+
+        .repo-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .repo-name {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #3d3d3d;
+        }
+
+        .repo-desc {
+            margin: 0 0 10px;
+            font-size: 0.92rem;
+            color: var(--muted-color);
+            line-height: 1.45;
+        }
+
+        .repo-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 0.84rem;
+            color: var(--muted-color);
         }
 
         .empty-state {
-            grid-column: 1 / -1;
             text-align: center;
-            color: #888;
-            padding: 40px;
+            padding: 28px 16px;
+            color: var(--muted-color);
+            font-size: 0.95rem;
+        }
+
+        .guest-box {
+            text-align: center;
+            padding: 16px 8px;
+        }
+
+        .guest-box p {
+            margin: 0 0 20px;
+            color: var(--muted-color);
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        .guest-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
     </style>
 </head>
 <body>
+    <div class="wrapper">
+        <div class="topbar">
+            <h1 class="brand">GitHub Tracker</h1>
 
-    <div class="main-container">
-        <!-- Top navigation panel -->
-        <div class="top-nav" id="topNav">
-            <!-- Динамически заполняется через JS в зависимости от авторизации -->
-        </div>
-
-        <!-- Контентная область (динамическая: либо дашборд сервисов, либо приветственная карточка) -->
-        <div id="contentArea" style="display: flex; flex-direction: column; flex: 1;">
-            <div class="empty-state">Loading...</div>
-        </div>
-    </div>
-
-    <!-- Modal window for creating / editing service -->
-    <div class="modal-overlay" id="modalOverlay">
-        <div class="modal">
-            <h3 id="modalTitle">New Service</h3>
-            
-            <input type="text" id="serviceName" placeholder="Service name (e.g. auth)">
-            <input type="text" id="serviceUrl" placeholder="Repository URL">
-            
-            <div id="ownerFieldContainer" style="display: none;">
-                <label class="modal-field-label">Owner (User)</label>
-                <select id="serviceOwner">
-                </select>
-            </div>
-
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-                <button class="btn-submit" id="submitBtn">Create</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        const API_URL = '/api';
-        let editingServiceId = null;
-        let isAdmin = false;
-        let usersList = [];
-        let isAuthenticated = false;
-
-        async function initApp() {
-            try {
-                const response = await fetch(`${API_URL}/services`);
-                
-                if (response.status === 401 || response.status === 302 || response.redirected) {
-                    isAuthenticated = false;
-                    renderGuestView();
-                    return;
-                }
-
-                if (!response.ok) {
-                    // Если запрос вернул ошибку доступа, считаем пользователя неавторизованным
-                    isAuthenticated = false;
-                    renderGuestView();
-                    return;
-                }
-
-                isAuthenticated = true;
-                const services = await response.json();
-                
-                // Проверяем также, является ли пользователь админом
-                await checkAdminStatus();
-                
-                renderDashboardView(services);
-            } catch (e) {
-                console.error('Initialization error:', e);
-                isAuthenticated = false;
-                renderGuestView();
-            }
-        }
-
-        async function checkAdminStatus() {
-            try {
-                const response = await fetch(`/users`);
-                if (response.ok) {
-                    isAdmin = true;
-                    usersList = await response.json();
-                    const select = document.getElementById('serviceOwner');
-                    if (select) {
-                        select.innerHTML = '';
-                        usersList.forEach(u => {
-                            select.innerHTML += `<option value="${u.id}">${u.username}</option>`;
-                        });
-                    }
-                }
-            } catch (e) {
-                isAdmin = false;
-            }
-        }
-
-        // Рендер интерфейса для гостя (неавторизованного)
-        function renderGuestView() {
-            // Навигационная панель с кнопками Register и Log in
-            const nav = document.getElementById('topNav');
-            nav.innerHTML = `
-                <button class="new-btn" style="visibility: hidden; pointer-events: none;">+ New</button>
-                <h1 class="app-title">Release Tracker</h1>
-                <div class="auth-buttons-top">
-                    <a href="/register" class="auth-btn-top btn-register-top">Register</a>
-                    <a href="/login" class="auth-btn-top btn-login-top">Log in</a>
+            {% if user %}
+                <div class="user-bar">
+                    <span><strong>{{ user.username }}</strong></span>
+                    {% if user.access_token %}
+                        <span class="badge badge-token">Токен подключён</span>
+                    {% else %}
+                        <span class="badge">Без токена</span>
+                    {% endif %}
+                    <a href="/logout" class="btn btn-secondary">Выйти</a>
                 </div>
-            `;
+            {% endif %}
+        </div>
 
-            // Центральная карточка приветствия (как на эскизе)
-            const content = document.getElementById('contentArea');
-            content.innerHTML = `
-                <div class="welcome-card-container">
-                    <div class="welcome-card">
-                        <h2>Welcome<br>To<br>Release Tracker</h2>
-                        <p>Please log in or register to manage your services and releases.</p>
+        <div class="card">
+            {% if not user %}
+                <div class="guest-box">
+                    <p>Войдите в аккаунт или зарегистрируйтесь, чтобы просматривать репозитории, коммиты, контрибьюторов и issues через GitHub API.</p>
+                    <div class="guest-actions">
+                        <a href="/login" class="btn btn-primary">Войти</a>
+                        <a href="/register" class="btn btn-secondary">Регистрация</a>
                     </div>
                 </div>
-            `;
-        }
+            {% else %}
+                <form class="filter-form" method="GET" action="/">
+                    <input
+                        type="text"
+                        name="username"
+                        value="{{ target_username }}"
+                        placeholder="Логин пользователя GitHub (например, {{ user.username }})"
+                        aria-label="Логин пользователя GitHub"
+                    >
+                    <button type="submit" class="btn btn-primary">Загрузить</button>
+                    {% if target_username != user.username %}
+                        <a href="/" class="btn btn-secondary">Мои репозитории</a>
+                    {% endif %}
+                </form>
 
-        // Рендер дашборда для авторизованного пользователя
-        function renderDashboardView(services) {
-            // Навигационная панель с кнопкой создания и иконкой профиля
-            const nav = document.getElementById('topNav');
-            nav.innerHTML = `
-                <button class="new-btn" onclick="openCreateModal()">+ New</button>
-                <h1 class="app-title">Release Tracker</h1>
-                <a href="/profile" class="profile-link" title="Profile">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                    </svg>
-                </a>
-            `;
+                {% if error %}
+                    <div class="error-msg">{{ error }}</div>
+                {% endif %}
 
-            // Сетка сервисов
-            const content = document.getElementById('contentArea');
-            content.innerHTML = `
-                <div class="services-grid" id="servicesList"></div>
-            `;
+                {% if repos %}
+                    <div class="repo-list">
+                        {% for repo in repos %}
+                            <div class="repo-item">
+                                <div class="repo-main">
+                                    <div class="repo-title-row">
+                                        <h2 class="repo-name">{{ repo.full_name or (repo.owner.login ~ '/' ~ repo.name) }}</h2>
+                                        <span class="badge">{{ 'private' if repo.private else 'public' }}</span>
+                                    </div>
 
-            const listElement = document.getElementById('servicesList');
-            if (!services || services.length === 0) {
-                listElement.innerHTML = '<div class="empty-state">No services yet. Click «+ New» to add one.</div>';
-                return;
-            }
+                                    {% if repo.description %}
+                                        <p class="repo-desc">{{ repo.description }}</p>
+                                    {% endif %}
 
-            services.forEach(service => {
-                const safeName = service.name.replace(/'/g, "\\'");
-                const safeUrl = (service.repository_url || '').replace(/'/g, "\\'");
+                                    <div class="repo-meta">
+                                        {% if repo.language %}
+                                            <span>Язык: {{ repo.language }}</span>
+                                        {% endif %}
+                                        <span>★ {{ repo.stargazers_count or 0 }}</span>
+                                        <span>Issues: {{ repo.open_issues_count or 0 }}</span>
+                                        {% if repo.default_branch %}
+                                            <span>Ветка: {{ repo.default_branch }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
 
-                listElement.innerHTML += `
-                    <div class="service-card" onclick="goToReleases(${service.id})">
-                        <div class="service-info">
-                            <strong>${service.name}</strong>
-                            <a href="${service.repository_url}" target="_blank" onclick="event.stopPropagation()">${service.repository_url || ''}</a>
-                        </div>
-                        <div class="card-footer" onclick="event.stopPropagation()">
-                            <button class="change-btn" onclick="openEditModal(${service.id}, '${safeName}', '${safeUrl}')">Change</button>
-                            <button class="delete-btn" onclick="deleteService(${service.id})">Delete</button>
-                        </div>
+                                <div>
+                                    <a
+                                        href="/repos/{{ repo.owner.login if repo.owner and repo.owner.login else target_username }}/{{ repo.name }}"
+                                        class="btn btn-secondary"
+                                    >
+                                        Открыть
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
                     </div>
-                `;
-            });
-        }
-
-        async function reloadServicesOnly() {
-            try {
-                const response = await fetch(`${API_URL}/services`);
-                if (response.ok) {
-                    const services = await response.json();
-                    renderDashboardView(services);
-                }
-            } catch (e) {
-                console.error('Error reloading services:', e);
-            }
-        }
-
-        function goToReleases(serviceId) {
-            window.location.href = `/services/${serviceId}/releases`;
-        }
-
-        function openCreateModal() {
-            editingServiceId = null;
-            document.getElementById('modalTitle').innerText = 'New Service';
-            document.getElementById('serviceName').value = '';
-            document.getElementById('serviceUrl').value = '';
-            
-            const ownerContainer = document.getElementById('ownerFieldContainer');
-            if (isAdmin) {
-                ownerContainer.style.display = 'block';
-            } else {
-                ownerContainer.style.display = 'none';
-            }
-
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.innerText = 'Create';
-            submitBtn.onclick = createService;
-
-            document.getElementById('modalOverlay').style.display = 'flex';
-        }
-
-        function openEditModal(id, name, url) {
-            editingServiceId = id;
-            document.getElementById('modalTitle').innerText = 'Edit Service';
-            document.getElementById('serviceName').value = name;
-            document.getElementById('serviceUrl').value = url;
-            
-            document.getElementById('ownerFieldContainer').style.display = 'none';
-
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.innerText = 'Save';
-            submitBtn.onclick = updateService;
-
-            document.getElementById('modalOverlay').style.display = 'flex';
-        }
-
-        function closeModal() {
-            document.getElementById('modalOverlay').style.display = 'none';
-            document.getElementById('serviceName').value = '';
-            document.getElementById('serviceUrl').value = '';
-            editingServiceId = null;
-        }
-
-        async function createService() {
-            const name = document.getElementById('serviceName').value.trim();
-            let repository_url = document.getElementById('serviceUrl').value.trim();
-
-            if (!name || !repository_url) {
-                alert('Please fill in all fields!');
-                return;
-            }
-
-            if (repository_url && !repository_url.startsWith('http://') && !repository_url.startsWith('https://')) {
-                repository_url = 'https://' + repository_url;
-            }
-
-            const payload = { name, repository_url };
-
-            if (isAdmin) {
-                payload.user_id = parseInt(document.getElementById('serviceOwner').value);
-            }
-
-            try {
-                const response = await fetch(`${API_URL}/services`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (response.ok) {
-                    closeModal();
-                    reloadServicesOnly();
-                } else {
-                    const err = await response.json();
-                    alert('Error: ' + (err.error || 'Failed to create service'));
-                }
-            } catch (error) {
-                console.error('Error creating service:', error);
-            }
-        }
-
-        async function updateService() {
-            if (!editingServiceId) return;
-
-            const name = document.getElementById('serviceName').value.trim();
-            let repository_url = document.getElementById('serviceUrl').value.trim();
-
-            if (!name || !repository_url) {
-                alert('Please fill in all fields!');
-                return;
-            }
-
-            if (repository_url && !repository_url.startsWith('http://') && !repository_url.startsWith('https://')) {
-                repository_url = 'https://' + repository_url;
-            }
-
-            try {
-                const response = await fetch(`${API_URL}/services/${editingServiceId}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, repository_url })
-                });
-
-                if (response.ok) {
-                    closeModal();
-                    reloadServicesOnly();
-                } else {
-                    const err = await response.json();
-                    alert('Error: ' + (err.error || 'Failed to update service'));
-                }
-            } catch (error) {
-                console.error('Error updating service:', error);
-            }
-        }
-
-        async function deleteService(id) {
-            if (!confirm('Delete service and all its releases?')) return;
-
-            try {
-                const response = await fetch(`${API_URL}/services/${id}`, {
-                    method: 'DELETE'
-                });
-
-                if (response.ok) {
-                    reloadServicesOnly();
-                } else {
-                    alert('Failed to delete service');
-                }
-            } catch (error) {
-                console.error('Error deleting service:', error);
-            }
-        }
-
-        initApp();
-    </script>
+                {% elif not error %}
+                    <div class="empty-state">Репозитории для пользователя <strong>{{ target_username }}</strong> не найдены.</div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
 </body>
 </html>
