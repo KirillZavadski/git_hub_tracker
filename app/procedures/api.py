@@ -8,5 +8,5 @@ api_bp = Blueprint('api', __name__, url_prefix='/api')
 def api_index():
     return "Fuck. This is start page of api\n"
 
-from app.procedures import services
+from app.procedures import repos
 from app.procedures import releases
