@@ -1,8 +1,8 @@
-"""Add user table
+"""Initial user model
 
-Revision ID: 8b88aca648f7
-Revises: 3177fdf0d841
-Create Date: 2026-11-17 09:40:49.978167
+Revision ID: ed88a03d5f62
+Revises: 
+Create Date: 2026-12-04 10:20:22.204364
 
 """
 from alembic import op
@@ -10,8 +10,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '8b88aca648f7'
-down_revision = '3177fdf0d841'
+revision = 'ed88a03d5f62'
+down_revision = None
 branch_labels = None
 depends_on = None
 
@@ -22,6 +22,8 @@ def upgrade():
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('username', sa.String(length=100), nullable=False),
     sa.Column('password_hash', sa.String(length=255), nullable=False),
+    sa.Column('is_admin', sa.Boolean(), nullable=False),
+    sa.Column('access_token', sa.String(length=255), nullable=True),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('username')
     )
