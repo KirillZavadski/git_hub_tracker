@@ -147,7 +147,6 @@ def create_repo_issue(
     title: str,
     token: str | None,
     body: str | None = None,
-    assignees: list[str] | None = None,
     labels: list[str] | None = None,
 ) -> dict:
     clean_title = (title or "").strip()
@@ -159,8 +158,6 @@ def create_repo_issue(
     payload: dict = {"title": clean_title}
     if body is not None and body.strip():
         payload["body"] = body.strip()
-    if assignees is not None:
-        payload["assignees"] = [u.strip() for u in assignees if u and u.strip()]
     if labels is not None:
         payload["labels"] = [lbl.strip() for lbl in labels if lbl and lbl.strip()]
 
@@ -192,25 +189,5 @@ def close_repo_issue(
         method="PATCH",
         token=token,
         json_data=payload,
-    )
-    return data if isinstance(data, dict) else {}
-
-
-def set_issue_assignees(
-    owner: str,
-    repo: str,
-    issue_number: int,
-    assignees: list[str],
-    token: str | None,
-) -> dict:
-    if not token:
-        raise IssueServiceError(401, "Для назначения ответственных необходим токен доступа (access_token)")
-
-    clean_assignees = [u.strip() for u in assignees if u and u.strip()]
-    data = _github_request(
-        f"/repos/{owner}/{repo}/issues/{issue_number}",
-        method="PATCH",
-        token=token,
-        json_data={"assignees": clean_assignees},
     )
     return data if isinstance(data, dict) else {}
