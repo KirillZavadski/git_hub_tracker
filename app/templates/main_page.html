@@ -6,88 +6,147 @@
     <title>GitHub Tracker — Репозитории</title>
     <style>
         :root {
-            --bg-color: #f7f6f2;
-            --card-bg: #ffffff;
-            --text-color: #4a4a4a;
-            --muted-color: #666666;
-            --accent-color: #8da47e;
-            --accent-hover: #79906b;
-            --border-color: #e3e0db;
-            --soft-bg: #faf9f6;
+            --bg-main: #f7f6f2;
+            --bg-card: #ffffff;
+            --bg-subtle: #efede6;
+            --text-primary: #262922;
+            --text-secondary: #5c6155;
+            --accent: #556b2f;
+            --accent-hover: #445625;
+            --border: #dcdad0;
+            --error-bg: #fdf2f2;
+            --error-text: #9b2c2c;
+            --error-border: #f5c6cb;
+            --shadow: 0 4px 16px rgba(38, 41, 34, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
             min-height: 100vh;
         }
 
-        .wrapper {
-            max-width: 920px;
+        .container {
+            max-width: 1040px;
             margin: 0 auto;
-            padding: 32px 20px 60px;
-            box-sizing: border-box;
+            padding: 24px 20px 48px;
         }
 
+        /* Шапка */
         .topbar {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             gap: 16px;
+            padding: 16px 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
             margin-bottom: 24px;
+            flex-wrap: wrap;
         }
 
         .brand {
-            margin: 0;
-            font-size: 1.8rem;
-            font-weight: 600;
-            color: #3d3d3d;
-            letter-spacing: -0.5px;
-        }
-
-        .user-bar {
             display: flex;
             align-items: center;
-            gap: 12px;
-            font-size: 0.95rem;
-            color: var(--muted-color);
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 18px;
         }
 
-        .badge {
-            display: inline-block;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            background-color: var(--soft-bg);
-            border: 1px solid var(--border-color);
-            color: var(--muted-color);
-        }
-
-        .badge-token {
-            background-color: rgba(141, 164, 126, 0.16);
-            border-color: rgba(141, 164, 126, 0.45);
-            color: #556b47;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 9px 14px;
+        .brand-badge {
+            width: 32px;
+            height: 32px;
             border-radius: 8px;
-            font-size: 0.92rem;
-            font-weight: 500;
+            background-color: var(--accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Кнопка профиля с иконкой GitHub */
+        .profile-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 5px 13px 5px 6px;
+            border-radius: 999px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+        }
+
+        .profile-btn:hover {
+            background-color: #e6e3d8;
+            border-color: var(--accent);
+        }
+
+        .profile-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            background-color: var(--accent);
+            display: block;
+        }
+
+        .profile-avatar-fallback {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        /* Кнопки */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 16px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
             text-decoration: none;
             cursor: pointer;
             border: 1px solid transparent;
-            transition: background-color 0.2s, border-color 0.2s;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
         }
 
         .btn-primary {
-            background-color: var(--accent-color);
+            background-color: var(--accent);
             color: #ffffff;
         }
 
@@ -96,224 +155,301 @@
         }
 
         .btn-secondary {
-            background-color: var(--card-bg);
-            color: var(--text-color);
-            border-color: var(--border-color);
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            border-color: var(--border);
         }
 
         .btn-secondary:hover {
-            background-color: var(--soft-bg);
+            background-color: #e5e2d7;
         }
 
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-            box-sizing: border-box;
+        /* Панель заголовка и поиска */
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 2px;
         }
 
         .filter-form {
             display: flex;
+            align-items: center;
+            gap: 8px;
             flex-wrap: wrap;
-            gap: 12px;
+        }
+
+        .filter-input {
+            padding: 9px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 14px;
+            min-width: 240px;
+            outline: none;
+            transition: border-color 0.18s ease;
+        }
+
+        .filter-input:focus {
+            border-color: var(--accent);
+        }
+
+        /* Уведомления */
+        .alert-error {
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid var(--error-border);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
             margin-bottom: 20px;
         }
 
-        .filter-form input {
-            flex: 1 1 240px;
-            padding: 11px 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 0.98rem;
-            color: var(--text-color);
-            background-color: var(--soft-bg);
-            outline: none;
-            box-sizing: border-box;
-        }
-
-        .filter-form input:focus {
-            border-color: var(--accent-color);
-            background-color: #ffffff;
-        }
-
-        .error-msg {
-            color: #d9534f;
-            font-size: 0.9rem;
-            background-color: #fdf2f2;
-            border: 1px solid #f5c6cb;
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 18px;
-        }
-
-        .repo-list {
+        /* Сетка репозиториев */
+        .repos-grid {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
         }
 
-        .repo-item {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
+        .repo-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
             padding: 18px 20px;
-            border-radius: 12px;
-            background-color: var(--soft-bg);
-            border: 1px solid var(--border-color);
-        }
-
-        .repo-main {
-            max-width: 640px;
-        }
-
-        .repo-title-row {
+            box-shadow: var(--shadow);
             display: flex;
-            align-items: center;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: border-color 0.18s ease, transform 0.15s ease;
+        }
+
+        .repo-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .repo-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
             gap: 10px;
-            margin-bottom: 6px;
         }
 
         .repo-name {
-            margin: 0;
-            font-size: 1.1rem;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+            word-break: break-word;
+        }
+
+        .repo-name:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        .visibility-badge {
+            font-size: 11px;
             font-weight: 600;
-            color: #3d3d3d;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background-color: var(--bg-subtle);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            white-space: nowrap;
         }
 
         .repo-desc {
-            margin: 0 0 10px;
-            font-size: 0.92rem;
-            color: var(--muted-color);
-            line-height: 1.45;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .repo-meta {
             display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            font-size: 0.84rem;
-            color: var(--muted-color);
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--bg-subtle);
+            font-size: 12.5px;
+            color: var(--text-secondary);
         }
 
+        .meta-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lang-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            margin-right: 5px;
+        }
+
+        /* Пустое состояние и экран для гостя */
         .empty-state {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 44px 24px;
             text-align: center;
-            padding: 28px 16px;
-            color: var(--muted-color);
-            font-size: 0.95rem;
+            box-shadow: var(--shadow);
         }
 
-        .guest-box {
-            text-align: center;
-            padding: 16px 8px;
+        .empty-state h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
         }
 
-        .guest-box p {
-            margin: 0 0 20px;
-            color: var(--muted-color);
-            font-size: 0.98rem;
-            line-height: 1.5;
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 14.5px;
+            max-width: 460px;
+            margin: 0 auto 20px;
         }
 
         .guest-actions {
             display: flex;
             justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 10px;
         }
     </style>
 </head>
 <body>
-    <div class="wrapper">
-        <div class="topbar">
-            <h1 class="brand">GitHub Tracker</h1>
+    <div class="container">
+        <header class="topbar">
+            <a href="/" class="brand">
+                <span class="brand-badge">GT</span>
+                <span>GitHub Tracker</span>
+            </a>
 
-            {% if user %}
-                <div class="user-bar">
-                    <span><strong>{{ user.username }}</strong></span>
-                    {% if user.access_token %}
-                        <span class="badge badge-token">Токен подключён</span>
-                    {% else %}
-                        <span class="badge">Без токена</span>
-                    {% endif %}
-                    <a href="/logout" class="btn btn-secondary">Выйти</a>
-                </div>
-            {% endif %}
-        </div>
+            <div class="nav-actions">
+                {% if user and user.is_authenticated %}
+                    <a href="{{ url_for('pages.profile_page') }}" class="profile-btn" title="Перейти в профиль">
+                        <img
+                            src="https://github.com/{{ user.username }}.png?size=64"
+                            alt="{{ user.username }}"
+                            class="profile-avatar"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+                        >
+                        <span class="profile-avatar-fallback">{{ user.username[0] }}</span>
+                        <span>{{ user.username }}</span>
+                    </a>
+                    <a href="{{ url_for('pages.logout') }}" class="btn btn-secondary">Выйти</a>
+                {% else %}
+                    <a href="{{ url_for('pages.login_page') }}" class="btn btn-secondary">Войти</a>
+                    <a href="{{ url_for('pages.register_page') }}" class="btn btn-primary">Регистрация</a>
+                {% endif %}
+            </div>
+        </header>
 
-        <div class="card">
-            {% if not user %}
-                <div class="guest-box">
-                    <p>Войдите в аккаунт или зарегистрируйтесь, прямо сейчас быстро, даю тебе не больше 5 минут. И 100$ отправь быстро мне</p>
-                    <div class="guest-actions">
-                        <a href="/login" class="btn btn-primary">Войти</a>
-                        <a href="/register" class="btn btn-secondary">Регистрация</a>
-                    </div>
+        {% if user and user.is_authenticated %}
+            {% set active_username = target_username or user.username %}
+            <section class="page-header">
+                <div>
+                    <h1 class="page-title">Репозитории {{ active_username }}</h1>
+                    <p class="page-subtitle">Обзор активных проектов, коммитов и задач</p>
                 </div>
-            {% else %}
+
                 <form class="filter-form" method="GET" action="/">
                     <input
                         type="text"
                         name="username"
-                        value="{{ target_username }}"
-                        placeholder="Логин пользователя GitHub (например, {{ user.username }})"
+                        class="filter-input"
+                        value="{{ active_username }}"
+                        placeholder="Логин пользователя GitHub"
                         aria-label="Логин пользователя GitHub"
                     >
-                    <button type="submit" class="btn btn-primary">Загрузить</button>
-                    {% if target_username != user.username %}
-                        <a href="/" class="btn btn-secondary">Мои репозитории</a>
+                    <button type="submit" class="btn btn-primary">Показать</button>
+                    {% if target_username and target_username != user.username %}
+                        <a href="/" class="btn btn-secondary">Мои</a>
                     {% endif %}
                 </form>
+            </section>
 
-                {% if error %}
-                    <div class="error-msg">{{ error }}</div>
-                {% endif %}
-
-                {% if repos %}
-                    <div class="repo-list">
-                        {% for repo in repos %}
-                            <div class="repo-item">
-                                <div class="repo-main">
-                                    <div class="repo-title-row">
-                                        <h2 class="repo-name">{{ repo.full_name or (repo.owner.login ~ '/' ~ repo.name) }}</h2>
-                                        <span class="badge">{{ 'private' if repo.private else 'public' }}</span>
-                                    </div>
-
-                                    {% if repo.description %}
-                                        <p class="repo-desc">{{ repo.description }}</p>
-                                    {% endif %}
-
-                                    <div class="repo-meta">
-                                        {% if repo.language %}
-                                            <span>Язык: {{ repo.language }}</span>
-                                        {% endif %}
-                                        <span>★ {{ repo.stargazers_count or 0 }}</span>
-                                        <span>Issues: {{ repo.open_issues_count or 0 }}</span>
-                                        {% if repo.default_branch %}
-                                            <span>Ветка: {{ repo.default_branch }}</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <a
-                                        href="/repos/{{ repo.owner.login if repo.owner and repo.owner.login else target_username }}/{{ repo.name }}"
-                                        class="btn btn-secondary"
-                                    >
-                                        Открыть
-                                    </a>
-                                </div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% elif not error %}
-                    <div class="empty-state">Репозитории для пользователя <strong>{{ target_username }}</strong> не найдены.</div>
-                {% endif %}
+            {% if error %}
+                <div class="alert-error">{{ error }}</div>
             {% endif %}
-        </div>
+
+            {% if repos %}
+                <section class="repos-grid">
+                    {% for repo in repos %}
+                        {% set repo_owner = repo.owner.login if repo.owner and repo.owner.login else active_username %}
+                        <article class="repo-card">
+                            <div>
+                                <div class="repo-top">
+                                    <a
+                                        href="{{ url_for('pages.repo_info_page', owner=repo_owner, repo_name=repo.name, username=active_username) }}"
+                                        class="repo-name"
+                                    >
+                                        {{ repo.name }}
+                                    </a>
+                                    <span class="visibility-badge">
+                                        {{ 'Private' if repo.private else 'Public' }}
+                                    </span>
+                                </div>
+                                <p class="repo-desc">
+                                    {{ repo.description or 'Описание репозитория не указано.' }}
+                                </p>
+                            </div>
+
+                            <div class="repo-meta">
+                                <div class="meta-group">
+                                    {% if repo.language %}
+                                        <span><span class="lang-dot"></span>{{ repo.language }}</span>
+                                    {% endif %}
+                                    <span>★ {{ repo.stargazers_count or 0 }}</span>
+                                    <span>Issues: {{ repo.open_issues_count or 0 }}</span>
+                                </div>
+                                {% if repo.updated_at %}
+                                    <span>{{ repo.updated_at[:10] }}</span>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </section>
+            {% elif not error %}
+                <div class="empty-state">
+                    <h2>Репозитории не найдены</h2>
+                    <p>У пользователя <strong>{{ active_username }}</strong> пока нет доступных репозиториев или требуется Personal Access Token для доступа к приватным.</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <h2>Добро пожаловать в GitHub Tracker</h2>
+                <p>Войдите под своим логином GitHub, чтобы просматривать репозитории, отслеживать коммиты, контрибьюторов и открытые задачи.</p>
+                <div class="guest-actions">
+                    <a href="{{ url_for('pages.login_page') }}" class="btn btn-primary">Войти</a>
+                    <a href="{{ url_for('pages.register_page') }}" class="btn btn-secondary">Создать аккаунт</a>
+                </div>
+            </div>
+        {% endif %}
     </div>
 </body>
 </html>

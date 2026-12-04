@@ -4,12 +4,42 @@ from app.models.user import User
 from app import db
 import requests
 from app.procedures.repos.service import RepoServiceError, fetch_user_repositories
+from app.procedures.commits.service import CommitServiceError, fetch_repo_commits
+from app.procedures.issues.service import IssueServiceError, fetch_repo_issues
+from app.procedures.contributors.service import ContributorServiceError, fetch_repo_contributors
 
 pages_bp = Blueprint('pages', __name__)
 
 
 GITHUB_API_URL = "https://api.github.com"
 
+
+def _fetch_github_profile(username: str, token: str | None = None) -> dict | None:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    try:
+        response = requests.get(
+            f"https://api.github.com/users/{username}",
+            headers=headers,
+            timeout=5,
+        )
+        if response.status_code != 200:
+            return None
+
+        data = response.json()
+        return {
+            "name": data.get("name"),
+            "avatar_url": data.get("avatar_url"),
+            "followers": data.get("followers"),
+            "following": data.get("following"),
+        }
+    except requests.RequestException:
+        return None
 
 def _github_user_exists(username: str) -> tuple[bool, str | None]:
     headers = {
@@ -108,15 +138,75 @@ def register_page():
 
     return render_template("register.html", username="", access_token="")
 
-@pages_bp.route('/services/<int:service_id>/releases')
-@login_required
-def releases_page(service_id):
-    return render_template('releases.html', service_id=service_id, is_admin=bool(getattr(current_user, 'is_admin', False)))
 
-@pages_bp.route('/profile')
+
+@pages_bp.route("/repos/<owner>/<repo_name>")
+@login_required
+def repo_info_page(owner: str, repo_name: str):
+    token = (getattr(current_user, "access_token", None) or "").strip() or None
+    return_username = (request.args.get("username") or "").strip()
+
+    commits = []
+    issues = []
+    contributors = []
+    errors = []
+
+    try:
+        commits = fetch_repo_commits(owner=owner, repo=repo_name, token=token)
+    except CommitServiceError as exc:
+        errors.append(exc.message)
+    
+    try:
+        issues = fetch_repo_issues(owner=owner, repo=repo_name, token=token)
+    except IssueServiceError as exc:
+        errors.append(exc.message)
+    
+    try:
+        contributors = fetch_repo_contributors(owner=owner, repo=repo_name, token=token)
+    except ContributorServiceError as exc:
+        errors.append(exc.message)
+
+    return render_template(
+        "repo_info.html",
+        user=current_user,
+        owner=owner,
+        repo_name=repo_name,
+        return_username=return_username,
+        commits=commits,
+        issues=issues,
+        contributors=contributors,
+        errors=errors,
+    )
+
+
+@pages_bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile_page():
-    return render_template('profile.html', user=current_user)
+    token_error = None
+    token_saved = False
+
+    if request.method == "POST":
+        current_token = (getattr(current_user, "access_token", None) or "").strip()
+        if current_token:
+            token_error = "Токен уже задан."
+        else:
+            new_token = (request.form.get("access_token") or "").strip()
+            if not new_token:
+                token_error = "Введите ключ доступа."
+            else:
+                current_user.access_token = new_token
+                db.session.commit()
+                token_saved = True
+
+    token = (getattr(current_user, "access_token", None) or "").strip() or None
+    github_profile = _fetch_github_profile(current_user.username, token=token)
+    return render_template(
+        "profile.html",
+        user=current_user,
+        github_profile=github_profile,
+        token_error=token_error,
+        token_saved=token_saved,
+    )
 
 @pages_bp.route('/logout', methods=['POST', 'GET'])
 @login_required

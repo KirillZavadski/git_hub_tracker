@@ -3,172 +3,323 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Release Tracker — Profile</title>
+    <title>GitHub Tracker — Профиль</title>
     <style>
         :root {
-            --bg-color: #f7f6f2;        /* Pastel cream background */
-            --card-bg: #ffffff;         /* White card background */
-            --text-color: #4a4a4a;      /* Soft dark-grey text */
-            --accent-color: #8da47e;    /* Pastel olive-green */
-            --accent-hover: #79906b;    /* Hover state for accent */
-            --border-color: #e3e0db;    /* Border color */
+            --bg-color: #f7f6f2;
+            --card-bg: #ffffff;
+            --subtle-bg: #efede6;
+            --text-color: #262922;
+            --muted-text: #5c6155;
+            --accent-color: #556b2f;
+            --accent-hover: #445625;
+            --border-color: #dcdad0;
+            --success-bg: #eef4e8;
+            --success-text: #3b531e;
+            --success-border: #c5d8b2;
+            --error-bg: #fdf2f2;
+            --error-text: #9b2c2c;
+            --error-border: #f5c6cb;
+            --shadow: 0 4px 16px rgba(38, 41, 34, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
-            display: flex;
-            flex-direction: column;
             min-height: 100vh;
-            box-sizing: border-box;
+            line-height: 1.5;
         }
 
         .main-container {
-            max-width: 900px;
+            max-width: 960px;
             width: 100%;
             margin: 0 auto;
-            padding: 30px 20px;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            box-sizing: border-box;
+            padding: 28px 20px 48px;
         }
 
-        /* Top navigation panel */
+        /* Верхняя навигация */
         .top-nav {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 16px 24px;
+            border-radius: 14px;
+            padding: 14px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            box-shadow: var(--shadow);
             margin-bottom: 24px;
         }
 
         .back-btn {
-            background-color: #eeebe3;
+            background-color: var(--subtle-bg);
             color: var(--text-color);
-            border: none;
-            border-radius: 8px;
-            padding: 10px 18px;
-            font-size: 0.95rem;
-            font-weight: 500;
-            cursor: pointer;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 600;
             text-decoration: none;
-            transition: background-color 0.2s;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
         }
 
         .back-btn:hover {
-            background-color: #e3e0db;
+            background-color: #e5e2d7;
+            border-color: var(--accent-color);
         }
 
         .app-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #3d3d3d;
-            margin: 0;
-            letter-spacing: -0.5px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
         }
 
-        .nav-right-placeholder {
-            width: 76px;
+        .nav-spacer {
+            width: 82px;
         }
 
-        /* Profile card container */
+        /* Основная карточка: слева профиль, справа токен */
         .profile-card {
             background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 30px;
             border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto 24px auto;
-            box-sizing: border-box;
-        }
-
-        .profile-row {
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow);
             margin-bottom: 20px;
         }
 
-        .profile-row label {
-            font-size: 0.85rem;
-            color: #888;
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+            background-color: var(--accent-color);
             display: block;
-            margin-bottom: 6px;
+        }
+
+        .profile-avatar-fallback {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            font-size: 26px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            border: 2px solid var(--border-color);
         }
 
-        .profile-row .value {
-            font-size: 1.1rem;
-            color: #3d3d3d;
-            font-weight: 500;
+        .profile-name-block h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.25;
         }
 
-        /* Badges */
-        .badge {
+        .profile-handle {
+            font-size: 14px;
+            color: var(--muted-text);
+            margin-top: 2px;
+        }
+
+        .role-pill {
             display: inline-block;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-
-        .badge-admin {
-            background-color: #fdf2f2;
-            color: #d9534f;
-            border: 1px solid #f9d6d5;
-        }
-
-        .badge-user {
-            background-color: #f2f5f0;
+            margin-top: 8px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: var(--subtle-bg);
             color: var(--accent-hover);
-            border: 1px solid #dbe5d5;
+            border: 1px solid var(--border-color);
         }
 
-        /* Logout button */
-        .logout-btn {
-            background-color: #d9534f;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 12px;
-            font-size: 0.95rem;
-            font-weight: 500;
-            cursor: pointer;
+        /* Метрики подписчиков и подписок */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background-color: var(--subtle-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted-text);
+            margin-top: 4px;
+        }
+
+        /* Правая панель токена доступа */
+        .token-panel {
+            background-color: var(--subtle-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .token-panel h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 6px;
+        }
+
+        .token-hint {
+            font-size: 13px;
+            color: var(--muted-text);
+            margin-bottom: 14px;
+        }
+
+        .token-status-active {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid var(--success-border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .token-input {
             width: 100%;
-            transition: background-color 0.2s;
-            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 12px;
+            transition: border-color 0.18s ease;
+        }
+
+        .token-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .token-input:disabled {
+            background-color: #e6e3d8;
+            color: var(--muted-text);
+            cursor: not-allowed;
+        }
+
+        .btn-save-token {
+            width: 100%;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s ease;
+        }
+
+        .btn-save-token:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-save-token:disabled {
+            background-color: #9ba68a;
+            cursor: not-allowed;
+        }
+
+        .alert-message {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .alert-success {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid var(--success-border);
+        }
+
+        .alert-error {
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid var(--error-border);
+        }
+
+        /* Кнопка выхода */
+        .logout-btn {
+            width: 100%;
+            background-color: #b83b3b;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s ease;
         }
 
         .logout-btn:hover {
-            background-color: #c9302c;
+            background-color: #9e2f2f;
         }
 
-        /* Admin users management section */
+        /* Управление пользователями для админа */
         .admin-section {
             background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 30px;
             border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto;
-            box-sizing: border-box;
+            border-radius: 16px;
+            padding: 24px 28px;
+            box-shadow: var(--shadow);
         }
 
         .admin-section h3 {
-            margin-top: 0;
-            font-size: 1.1rem;
-            color: #3d3d3d;
-            margin-bottom: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
         }
 
         .user-list {
@@ -182,66 +333,129 @@
             align-items: center;
             justify-content: space-between;
             padding: 10px 14px;
-            background-color: #faf9f6;
+            background-color: var(--bg-color);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 0.95rem;
+            border-radius: 10px;
+            font-size: 14px;
         }
 
         .delete-user-btn {
             background: none;
-            border: none;
-            color: #d9534f;
+            border: 1px solid #e7b8b8;
+            color: #b83b3b;
             cursor: pointer;
-            font-size: 0.85rem;
-            padding: 6px 10px;
-            border-radius: 6px;
-            transition: background 0.2s;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 7px;
+            transition: background-color 0.18s ease;
         }
 
         .delete-user-btn:hover {
             background-color: #fdf2f2;
         }
+
+        @media (max-width: 760px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
-
     <div class="main-container">
-        <!-- Top navigation panel -->
         <div class="top-nav">
-            <a href="/" class="back-btn">← Back</a>
-            <h1 class="app-title">Profile</h1>
-            <div class="nav-right-placeholder"></div>
+            <a href="/" class="back-btn">← Назад</a>
+            <h1 class="app-title">Профиль</h1>
+            <div class="nav-spacer"></div>
         </div>
 
-        <!-- Profile Card -->
         <div class="profile-card">
-            <div class="profile-row">
-                <label>Username</label>
-                <div class="value">{{ user.username }}</div>
-            </div>
+            <div class="profile-layout">
+                <div>
+                    <div class="profile-header">
+                        <div class="avatar-wrapper">
+                            <img
+                                src="{{ github_profile.avatar_url if github_profile and github_profile.avatar_url else 'https://github.com/' ~ user.username ~ '.png?size=160' }}"
+                                alt="{{ user.username }}"
+                                class="profile-avatar"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+                            >
+                            <span class="profile-avatar-fallback">{{ user.username[0] }}</span>
+                        </div>
 
-            <div class="profile-row" style="margin-bottom: 30px;">
-                <label>Role</label>
-                <div class="value">
-                    {% if user.is_admin %}
-                        <span class="badge badge-admin">Administrator</span>
-                    {% else %}
-                        <span class="badge badge-user">Standard User</span>
-                    {% endif %}
+                        <div class="profile-name-block">
+                            <h2>{{ github_profile.name if github_profile and github_profile.name else user.username }}</h2>
+                            <div class="profile-handle">@{{ user.username }}</div>
+                            <span class="role-pill">{{ 'Администратор' if user.is_admin else 'Пользователь' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-value">
+                                {{ github_profile.followers if github_profile and github_profile.followers is not none else '—' }}
+                            </div>
+                            <div class="stat-label">Подписчики</div>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-value">
+                                {{ github_profile.following if github_profile and github_profile.following is not none else '—' }}
+                            </div>
+                            <div class="stat-label">Подписки</div>
+                        </div>
+                    </div>
+
+                    <form action="{{ url_for('pages.logout') }}" method="POST">
+                        <button type="submit" class="logout-btn">Выйти</button>
+                    </form>
                 </div>
-            </div>
 
-            <form action="{{ url_for('pages.logout') }}" method="POST">
-                <button type="submit" class="logout-btn">Log out</button>
-            </form>
+                <aside class="token-panel">
+                    <h3>Ключ доступа GitHub</h3>
+                    <p class="token-hint">Personal Access Token используется для запросов к GitHub API от вашего аккаунта.</p>
+
+                    {% set has_token = (user.access_token | default('', true) | trim | length) > 0 %}
+
+                    {% if has_token %}
+                        <div class="token-status-active">Токен уже есть</div>
+                        <input
+                            type="password"
+                            class="token-input"
+                            value="••••••••••••••••••••"
+                            disabled
+                            aria-label="Ключ доступа GitHub"
+                        >
+                        <button type="button" class="btn-save-token" disabled>Токен уже сохранён</button>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('pages.profile_page') }}">
+                            <input
+                                type="password"
+                                name="access_token"
+                                class="token-input"
+                                placeholder="Вставьте токен (ghp_... или github_pat_...)"
+                                required
+                                autocomplete="off"
+                            >
+                            <button type="submit" class="btn-save-token">Сохранить токен</button>
+                        </form>
+                    {% endif %}
+
+                    {% if token_error %}
+                        <div class="alert-message alert-error">{{ token_error }}</div>
+                    {% elif token_saved %}
+                        <div class="alert-message alert-success">Токен сохранён.</div>
+                    {% endif %}
+                </aside>
+            </div>
         </div>
 
         {% if user.is_admin %}
-        <div class="admin-section" style="margin-top: 24px;">
-            <h3>User Management</h3>
+        <div class="admin-section">
+            <h3>Управление пользователями</h3>
             <div class="user-list" id="usersListContainer">
-                <div style="color: #888; font-size: 0.9rem;">Loading users...</div>
+                <div style="color: var(--muted-text); font-size: 13.5px;">Загрузка пользователей...</div>
             </div>
         </div>
         {% endif %}
@@ -253,49 +467,45 @@
             try {
                 const response = await fetch('/users');
                 if (!response.ok) throw new Error('Failed to load users');
-                
+
                 const users = await response.json();
                 const container = document.getElementById('usersListContainer');
                 container.innerHTML = '';
 
                 if (!users || users.length === 0) {
-                    container.innerHTML = '<div style="color: #888; font-size: 0.9rem;">No users found.</div>';
+                    container.innerHTML = '<div style="color: var(--muted-text); font-size: 13.5px;">Пользователи не найдены.</div>';
                     return;
                 }
 
                 users.forEach(u => {
                     const isCurrent = u.id === {{ user.id }};
-                    
                     container.innerHTML += `
                         <div class="user-item">
-                            <span><strong>${u.username}</strong> ${isCurrent ? '(You)' : ''}</span>
-                            ${!isCurrent ? `<button class="delete-user-btn" onclick="deleteUser(${u.id}, '${u.username}')">Delete</button>` : ''}
+                            <span><strong>${u.username}</strong> ${isCurrent ? '(Вы)' : ''}</span>
+                            ${!isCurrent ? `<button class="delete-user-btn" onclick="deleteUser(${u.id}, '${u.username}')">Удалить</button>` : ''}
                         </div>
                     `;
                 });
             } catch (error) {
                 console.error('Error loading users:', error);
-                document.getElementById('usersListContainer').innerHTML = '<div style="color: #d9534f; font-size: 0.9rem;">Failed to load users</div>';
+                document.getElementById('usersListContainer').innerHTML = '<div style="color: #b83b3b; font-size: 13.5px;">Не удалось загрузить список пользователей</div>';
             }
         }
 
         async function deleteUser(userId, username) {
-            if (!confirm(`Are you sure you want to delete user "${username}" and all their services?`)) return;
+            if (!confirm(`Удалить пользователя "${username}"?`)) return;
 
             try {
-                const response = await fetch(`/users/${userId}`, {
-                    method: 'DELETE'
-                });
-
+                const response = await fetch(`/users/${userId}`, { method: 'DELETE' });
                 if (response.ok) {
-                    loadAllUsers(); // перезагрузка списка
+                    loadAllUsers();
                 } else {
                     const err = await response.json();
-                    alert('Error: ' + (err.error || 'Failed to delete user'));
+                    alert('Ошибка: ' + (err.error || 'Не удалось удалить пользователя'));
                 }
             } catch (error) {
                 console.error('Error deleting user:', error);
-                alert('Network error while deleting user');
+                alert('Ошибка сети при удалении пользователя');
             }
         }
 
