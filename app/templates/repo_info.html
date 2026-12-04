@@ -263,6 +263,61 @@
                 grid-template-columns: 1fr;
             }
         }
+        .languages-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 18px;
+        }
+
+        .lang-bar {
+            display: flex;
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+        }
+
+        .lang-segment {
+            height: 100%;
+            background-color: var(--accent);
+        }
+
+        .lang-segment:nth-child(2n) {
+            background-color: #7c9448;
+        }
+
+        .lang-segment:nth-child(3n) {
+            background-color: #9aa873;
+        }
+
+        .lang-segment:nth-child(4n) {
+            background-color: #3d4d21;
+        }
+
+        .languages-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            font-size: 13.5px;
+        }
+
+        .lang-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--text-primary);
+        }
+
+        .lang-percent {
+            color: var(--text-secondary);
+            font-size: 12.5px;
+        }
     </style>
 </head>
 <body>
@@ -374,6 +429,45 @@
                 </div>
             {% else %}
                 <div class="empty-box">Контрибьюторы не найдены или ещё не загружены.</div>
+            {% endif %}
+        </section>
+        <section class="languages-card">
+            <div class="card-header">
+                <h2 class="card-title">Languages</h2>
+                <span class="count-badge">{{ languages | length if languages else 0 }}</span>
+            </div>
+
+            {% if languages and languages.items() | list | length > 0 %}
+                {% set lang_items = languages.items() | list %}
+                {% set total_bytes = lang_items | map(attribute=1) | sum %}
+
+                {% if total_bytes > 0 %}
+                    <div class="lang-bar" aria-hidden="true">
+                        {% for lang_name, byte_count in lang_items %}
+                            {% set pct = (byte_count / total_bytes) * 100 %}
+                            <div
+                                class="lang-segment"
+                                style="width: {{ '%.2f' % pct }}%;"
+                                title="{{ lang_name }}: {{ '%.1f' % pct }}%"
+                            ></div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="languages-list">
+                        {% for lang_name, byte_count in lang_items %}
+                            {% set pct = (byte_count / total_bytes) * 100 %}
+                            <span class="lang-item">
+                                <span class="lang-dot"></span>
+                                <strong>{{ lang_name }}</strong>
+                                <span class="lang-percent">{{ '%.1f' % pct }}%</span>
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-box">Данные о языках отсутствуют.</div>
+                {% endif %}
+            {% else %}
+                <div class="empty-box">Языки репозитория не найдены или ещё не загружены.</div>
             {% endif %}
         </section>
     </div>

@@ -45,8 +45,10 @@ def _is_rate_limit_exceeded(response: requests.Response, github_message: str) ->
 
 def _github_request(
     endpoint: str,
+    method: str = "GET",
     token: str | None = None,
     params: dict | None = None,
+    json_data: dict | None = None,
 ) -> dict | list:
     headers = {
         "Accept": "application/vnd.github+json",
@@ -56,16 +58,20 @@ def _github_request(
         headers["Authorization"] = f"Bearer {token}"
 
     try:
-        response = requests.get(
-            f"{GITHUB_API_URL}{endpoint}",
+        response = requests.request(
+            method=method.upper(),
+            url=f"{GITHUB_API_URL}{endpoint}",
             headers=headers,
             params=params,
+            json=json_data,
             timeout=5,
         )
     except requests.RequestException as exc:
         raise IssueServiceError(502, f"Ошибка подключения к GitHub API: {exc}") from exc
 
-    if response.status_code == 200:
+    if response.status_code in (200, 201):
+        if not response.text.strip():
+            return {}
         return response.json()
 
     try:
@@ -103,6 +109,7 @@ def fetch_repo_issues(
 ) -> list[dict]:
     data = _github_request(
         f"/repos/{owner}/{repo}/issues",
+        method="GET",
         token=token,
         params={"state": state, "page": page, "per_page": per_page},
     )
@@ -119,10 +126,12 @@ def fetch_issue_details(
 ) -> dict:
     issue = _github_request(
         f"/repos/{owner}/{repo}/issues/{issue_number}",
+        method="GET",
         token=token,
     )
     comments = _github_request(
         f"/repos/{owner}/{repo}/issues/{issue_number}/comments",
+        method="GET",
         token=token,
         params={"per_page": 100},
     )
@@ -130,3 +139,78 @@ def fetch_issue_details(
         "issue": issue if isinstance(issue, dict) else {},
         "comments": comments if isinstance(comments, list) else [],
     }
+
+
+def create_repo_issue(
+    owner: str,
+    repo: str,
+    title: str,
+    token: str | None,
+    body: str | None = None,
+    assignees: list[str] | None = None,
+    labels: list[str] | None = None,
+) -> dict:
+    clean_title = (title or "").strip()
+    if not clean_title:
+        raise IssueServiceError(400, "Заголовок issue не может быть пустым")
+    if not token:
+        raise IssueServiceError(401, "Для создания issue необходим токен доступа (access_token)")
+
+    payload: dict = {"title": clean_title}
+    if body is not None and body.strip():
+        payload["body"] = body.strip()
+    if assignees is not None:
+        payload["assignees"] = [u.strip() for u in assignees if u and u.strip()]
+    if labels is not None:
+        payload["labels"] = [lbl.strip() for lbl in labels if lbl and lbl.strip()]
+
+    data = _github_request(
+        f"/repos/{owner}/{repo}/issues",
+        method="POST",
+        token=token,
+        json_data=payload,
+    )
+    return data if isinstance(data, dict) else {}
+
+
+def close_repo_issue(
+    owner: str,
+    repo: str,
+    issue_number: int,
+    token: str | None,
+    state_reason: str = "completed",
+) -> dict:
+    if not token:
+        raise IssueServiceError(401, "Для закрытия issue необходим токен доступа (access_token)")
+
+    payload = {
+        "state": "closed",
+        "state_reason": state_reason,
+    }
+    data = _github_request(
+        f"/repos/{owner}/{repo}/issues/{issue_number}",
+        method="PATCH",
+        token=token,
+        json_data=payload,
+    )
+    return data if isinstance(data, dict) else {}
+
+
+def set_issue_assignees(
+    owner: str,
+    repo: str,
+    issue_number: int,
+    assignees: list[str],
+    token: str | None,
+) -> dict:
+    if not token:
+        raise IssueServiceError(401, "Для назначения ответственных необходим токен доступа (access_token)")
+
+    clean_assignees = [u.strip() for u in assignees if u and u.strip()]
+    data = _github_request(
+        f"/repos/{owner}/{repo}/issues/{issue_number}",
+        method="PATCH",
+        token=token,
+        json_data={"assignees": clean_assignees},
+    )
+    return data if isinstance(data, dict) else {}

@@ -5,14 +5,32 @@ from app import db
 import requests
 from app.procedures.repos.service import RepoServiceError, fetch_user_repositories
 from app.procedures.commits.service import CommitServiceError, fetch_repo_commits
-from app.procedures.issues.service import IssueServiceError, fetch_repo_issues
+from app.procedures.issues.service import (
+    IssueServiceError,
+    close_repo_issue,
+    create_repo_issue,
+    fetch_repo_issues,
+    set_issue_assignees,
+)
 from app.procedures.contributors.service import ContributorServiceError, fetch_repo_contributors
+from app.procedures.languages.service import LanguageServiceError, fetch_repo_languages
 
 pages_bp = Blueprint('pages', __name__)
 
 
 GITHUB_API_URL = "https://api.github.com"
 
+
+def _parse_csv_or_list(raw_values: list[str] | None) -> list[str]:
+    if not raw_values:
+        return []
+    result: list[str] = []
+    for item in raw_values:
+        for part in item.split(","):
+            cleaned = part.strip()
+            if cleaned and cleaned not in result:
+                result.append(cleaned)
+    return result
 
 def _fetch_github_profile(username: str, token: str | None = None) -> dict | None:
     headers = {
@@ -149,7 +167,13 @@ def repo_info_page(owner: str, repo_name: str):
     commits = []
     issues = []
     contributors = []
+    languages = {}
     errors = []
+
+    try:
+        languages = fetch_repo_languages(owner=owner, repo=repo_name, token=token)
+    except LanguageServiceError as exc:
+        errors.append(exc.message)
 
     try:
         commits = fetch_repo_commits(owner=owner, repo=repo_name, token=token)
@@ -175,6 +199,7 @@ def repo_info_page(owner: str, repo_name: str):
         commits=commits,
         issues=issues,
         contributors=contributors,
+        languages=languages,
         errors=errors,
     )
 
