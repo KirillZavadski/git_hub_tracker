@@ -194,7 +194,7 @@
             background-color: var(--accent-hover);
         }
 
-        .create-issue-form {
+        .modal-form {
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -216,6 +216,13 @@
         .field-textarea:focus {
             outline: none;
             border-color: var(--accent);
+        }
+
+        .field-input[readonly] {
+            background-color: var(--bg-subtle);
+            color: var(--text-secondary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
         }
 
         .field-textarea {
@@ -246,7 +253,7 @@
             background-color: var(--accent-hover);
         }
 
-        .btn-close-issue {
+        .btn-secondary-sm {
             padding: 4px 9px;
             border-radius: 7px;
             border: 1px solid var(--border);
@@ -255,6 +262,13 @@
             font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-secondary-sm:hover {
+            background-color: var(--bg-subtle);
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         .btn-close-issue:hover {
@@ -299,6 +313,22 @@
             justify-content: space-between;
             gap: 8px;
             flex-wrap: wrap;
+        }
+
+        .commit-footer {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .commit-sha {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         }
 
         .issue-actions {
@@ -443,7 +473,7 @@
             font-size: 12.5px;
         }
 
-        /* Модальное окно создания задачи */
+        /* Модальные окна */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -579,7 +609,18 @@
                                 <div class="row-main">{{ commit_msg.splitlines()[0] }}</div>
                                 <div class="row-sub">
                                     <span>{{ author_name }}</span>
-                                    <span>{{ item.sha[:7] if item.sha else '' }}{% if item.sha and commit_date %} · {% endif %}{{ commit_date }}</span>
+                                    <span>{{ commit_date }}</span>
+                                </div>
+                                <div class="commit-footer">
+                                    <span class="commit-sha">{{ item.sha[:7] if item.sha else '' }}</span>
+                                    {% if item.sha %}
+                                        <button
+                                            type="button"
+                                            class="btn-secondary-sm btn-open-tag-modal"
+                                            data-sha="{{ item.sha }}"
+                                            data-commit-title="{{ commit_msg.splitlines()[0] }}"
+                                        >+ Добавить тег</button>
+                                    {% endif %}
                                 </div>
                             </div>
                         {% endfor %}
@@ -618,7 +659,7 @@
                                         >
                                             <input type="hidden" name="action" value="close_issue">
                                             <input type="hidden" name="issue_number" value="{{ issue.number }}">
-                                            <button type="submit" class="btn-close-issue">Закрыть</button>
+                                            <button type="submit" class="btn-secondary-sm btn-close-issue">Закрыть</button>
                                         </form>
                                     </div>
                                 {% endif %}
@@ -704,6 +745,7 @@
         </section>
     </div>
 
+    <!-- Модалка создания задачи -->
     <div class="modal-backdrop" id="createIssueModal" role="dialog" aria-modal="true" aria-labelledby="createIssueModalTitle">
         <div class="modal-dialog">
             <div class="modal-header">
@@ -714,7 +756,7 @@
             <form
                 method="POST"
                 action="{{ url_for('pages.repo_info_page', owner=owner, repo_name=repo_name, username=return_username or None) }}"
-                class="create-issue-form"
+                class="modal-form"
             >
                 <input type="hidden" name="action" value="create_issue">
 
@@ -748,40 +790,132 @@
         </div>
     </div>
 
+    <!-- Модалка создания легковесного тега для коммита -->
+    <div class="modal-backdrop" id="createTagModal" role="dialog" aria-modal="true" aria-labelledby="createTagModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="createTagModalTitle">Добавить тег к коммиту</h3>
+                <button type="button" class="modal-close" id="closeCreateTagModal" aria-label="Закрыть">×</button>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('pages.repo_info_page', owner=owner, repo_name=repo_name, username=return_username or None) }}"
+                class="modal-form"
+            >
+                <input type="hidden" name="action" value="create_tag">
+
+                <div>
+                    <label class="field-label" for="tag-commit-sha">Коммит (SHA)</label>
+                    <input
+                        id="tag-commit-sha"
+                        type="text"
+                        name="commit_sha"
+                        class="field-input"
+                        readonly
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="field-label" for="tag-name">Имя тега</label>
+                    <input
+                        id="tag-name"
+                        type="text"
+                        name="tag_name"
+                        class="field-input"
+                        placeholder="Например: v1.0.0"
+                        required
+                    >
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" id="cancelCreateTagModal">Отмена</button>
+                    <button type="submit" class="btn-accent">Создать тег</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         (function () {
-            const modal = document.getElementById("createIssueModal");
-            const openBtn = document.getElementById("openCreateIssueModal");
-            const closeBtn = document.getElementById("closeCreateIssueModal");
-            const cancelBtn = document.getElementById("cancelCreateIssueModal");
-            const titleInput = document.getElementById("issue-title");
+            /* Модалка создания задачи */
+            const issueModal = document.getElementById("createIssueModal");
+            const openIssueBtn = document.getElementById("openCreateIssueModal");
+            const closeIssueBtn = document.getElementById("closeCreateIssueModal");
+            const cancelIssueBtn = document.getElementById("cancelCreateIssueModal");
+            const issueTitleInput = document.getElementById("issue-title");
 
-            if (!modal || !openBtn) return;
-
-            function openModal() {
-                modal.classList.add("is-open");
-                if (titleInput) {
-                    setTimeout(() => titleInput.focus(), 50);
+            function openIssueModal() {
+                if (!issueModal) return;
+                issueModal.classList.add("is-open");
+                if (issueTitleInput) {
+                    setTimeout(() => issueTitleInput.focus(), 50);
                 }
             }
 
-            function closeModal() {
-                modal.classList.remove("is-open");
+            function closeIssueModal() {
+                if (!issueModal) return;
+                issueModal.classList.remove("is-open");
             }
 
-            openBtn.addEventListener("click", openModal);
-            if (closeBtn) closeBtn.addEventListener("click", closeModal);
-            if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+            if (openIssueBtn) openIssueBtn.addEventListener("click", openIssueModal);
+            if (closeIssueBtn) closeIssueBtn.addEventListener("click", closeIssueModal);
+            if (cancelIssueBtn) cancelIssueBtn.addEventListener("click", closeIssueModal);
+            if (issueModal) {
+                issueModal.addEventListener("click", function (event) {
+                    if (event.target === issueModal) closeIssueModal();
+                });
+            }
 
-            modal.addEventListener("click", function (event) {
-                if (event.target === modal) {
-                    closeModal();
+            /* Модалка создания тега */
+            const tagModal = document.getElementById("createTagModal");
+            const openTagBtns = document.querySelectorAll(".btn-open-tag-modal");
+            const closeTagBtn = document.getElementById("closeCreateTagModal");
+            const cancelTagBtn = document.getElementById("cancelCreateTagModal");
+            const tagShaInput = document.getElementById("tag-commit-sha");
+            const tagNameInput = document.getElementById("tag-name");
+            const tagModalTitle = document.getElementById("createTagModalTitle");
+
+            function openTagModal(sha, commitTitle) {
+                if (!tagModal) return;
+                if (tagShaInput) tagShaInput.value = sha || "";
+                if (tagNameInput) tagNameInput.value = "";
+                if (tagModalTitle) {
+                    const shortSha = sha ? sha.slice(0, 7) : "";
+                    tagModalTitle.textContent = shortSha
+                        ? `Тег для коммита ${shortSha}`
+                        : "Добавить тег к коммиту";
                 }
+                tagModal.classList.add("is-open");
+                if (tagNameInput) {
+                    setTimeout(() => tagNameInput.focus(), 50);
+                }
+            }
+
+            function closeTagModal() {
+                if (!tagModal) return;
+                tagModal.classList.remove("is-open");
+            }
+
+            openTagBtns.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    openTagModal(btn.getAttribute("data-sha"), btn.getAttribute("data-commit-title"));
+                });
             });
 
+            if (closeTagBtn) closeTagBtn.addEventListener("click", closeTagModal);
+            if (cancelTagBtn) cancelTagBtn.addEventListener("click", closeTagModal);
+            if (tagModal) {
+                tagModal.addEventListener("click", function (event) {
+                    if (event.target === tagModal) closeTagModal();
+                });
+            }
+
             document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape" && modal.classList.contains("is-open")) {
-                    closeModal();
+                if (event.key === "Escape") {
+                    closeIssueModal();
+                    closeTagModal();
                 }
             });
         })();

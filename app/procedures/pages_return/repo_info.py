@@ -1,17 +1,17 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify
-from flask_login import login_user, logout_user, login_required, current_user
-from app.models.user import User
-from app import db
+from flask import render_template, redirect, url_for, request, flash
+from flask_login import login_required, current_user
 from app.procedures.commits.service import CommitServiceError, fetch_repo_commits
 from app.procedures.issues.service import (
     IssueServiceError,
     close_repo_issue,
     create_repo_issue,
-    fetch_repo_issues
+    fetch_repo_issues,
 )
 from app.procedures.contributors.service import ContributorServiceError, fetch_repo_contributors
 from app.procedures.languages.service import LanguageServiceError, fetch_repo_languages
+from app.procedures.tags.service import TagServiceError, create_lightweight_tag
 from app.procedures.pages import pages_bp
+
 
 @pages_bp.route("/repos/<owner>/<repo_name>", methods=["GET", "POST"])
 @login_required
@@ -63,10 +63,23 @@ def repo_info_page(owner: str, repo_name: str):
                 )
                 flash(f"Задача #{raw_number} закрыта", "success")
 
+            elif action == "create_tag":
+                tag_name = (request.form.get("tag_name") or "").strip()
+                commit_sha = (request.form.get("commit_sha") or "").strip()
+
+                create_lightweight_tag(
+                    owner=owner,
+                    repo=repo_name,
+                    tag_name=tag_name,
+                    commit_sha=commit_sha,
+                    token=token,
+                )
+                flash(f"Тег {tag_name} создан для коммита {commit_sha[:7]}", "success")
+
             else:
                 flash("Неизвестное действие", "error")
 
-        except IssueServiceError as exc:
+        except (IssueServiceError, TagServiceError) as exc:
             flash(exc.message, "error")
 
         return _redirect_back()
@@ -78,9 +91,14 @@ def repo_info_page(owner: str, repo_name: str):
     errors = []
 
     try:
+        commits = fetch_repo_commits(owner=owner, repo=repo_name, token=token)
+    except CommitServiceError as exc:
+        errors.append(exc.message)
+
+    try:
         contributors = fetch_repo_contributors(owner=owner, repo=repo_name, token=token)
-    except Exception as exc:
-        errors.append(getattr(exc, "message", str(exc)))
+    except ContributorServiceError as exc:
+        errors.append(exc.message)
 
     try:
         issues = fetch_repo_issues(
