@@ -24,7 +24,8 @@ from app.procedures.pages_return import (
     main,
     profile,
     register,
-    repo_info
+    repo_info,
+    summary
 )
 
 

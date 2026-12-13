@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Tracker — Сводка Issues и PR</title>
+    <style>
+        :root {
+            --bg-color: #f7f6f2;
+            --card-bg: #ffffff;
+            --subtle-bg: #efede6;
+            --text-color: #262922;
+            --muted-text: #5c6155;
+            --accent-color: #556b2f;
+            --accent-hover: #445625;
+            --border-color: #dcdad0;
+            --success-bg: #eef4e8;
+            --success-text: #3b531e;
+            --success-border: #c5d8b2;
+            --pr-bg: #eef2fa;
+            --pr-text: #2c4c8c;
+            --pr-border: #c6d4f0;
+            --error-bg: #fdf2f2;
+            --error-text: #9b2c2c;
+            --error-border: #f5c6cb;
+            --shadow: 0 4px 16px rgba(38, 41, 34, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .main-container {
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 28px 20px 48px;
+        }
+
+        /* Верхняя навигация */
+        .top-nav {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            gap: 12px;
+        }
+
+        .back-btn,
+        .profile-link {
+            background-color: var(--subtle-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover,
+        .profile-link:hover {
+            background-color: #e5e2d7;
+            border-color: var(--accent-color);
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
+            text-align: center;
+        }
+
+        /* Заголовок страницы и статистика */
+        .header-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px 28px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .header-top {
+            margin-bottom: 18px;
+        }
+
+        .header-top h2 {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: var(--muted-text);
+            margin-top: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .stat-box {
+            background-color: var(--subtle-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted-text);
+            margin-top: 3px;
+        }
+
+        /* Панель фильтров */
+        .filters-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text-color);
+            background-color: var(--subtle-bg);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .filter-tab:hover {
+            border-color: var(--accent-color);
+        }
+
+        .filter-tab.active {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        /* Ошибки */
+        .errors-box {
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid var(--error-border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            font-size: 13.5px;
+        }
+
+        .errors-box ul {
+            margin-left: 18px;
+            margin-top: 6px;
+        }
+
+        /* Список элементов */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .item-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .item-meta-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+            font-size: 12.5px;
+            color: var(--muted-text);
+        }
+
+        .kind-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .kind-issue {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid var(--success-border);
+        }
+
+        .kind-pr {
+            background-color: var(--pr-bg);
+            color: var(--pr-text);
+            border: 1px solid var(--pr-border);
+        }
+
+        .repo-pill {
+            background-color: var(--subtle-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 2px 8px;
+            font-weight: 600;
+        }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-color);
+            text-decoration: none;
+            word-break: break-word;
+        }
+
+        .item-title:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+
+        .item-labels {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .label-chip {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background-color: var(--subtle-bg);
+            color: var(--muted-text);
+            border: 1px solid var(--border-color);
+        }
+
+        .item-side {
+            text-align: right;
+            font-size: 12.5px;
+            color: var(--muted-text);
+            flex-shrink: 0;
+        }
+
+        .open-link-btn {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background-color: var(--subtle-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .open-link-btn:hover {
+            background-color: #e5e2d7;
+            border-color: var(--accent-color);
+        }
+
+        .empty-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 36px 24px;
+            text-align: center;
+            color: var(--muted-text);
+            box-shadow: var(--shadow);
+        }
+
+        @media (max-width: 760px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .item-card {
+                flex-direction: column;
+            }
+
+            .item-side {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="top-nav">
+            <a href="{{ url_for('pages.main_page') }}" class="back-btn">← Назад</a>
+            <h1 class="app-title">Сводка задач и PR</h1>
+            <a href="{{ url_for('pages.profile_page') }}" class="profile-link">Профиль</a>
+        </div>
+
+        <section class="header-card">
+            <div class="header-top">
+                <div>
+                    <h2>Открытые Issues и Pull Requests — {{ target_username }}</h2>
+                    <p class="header-subtitle">Данные собраны по репозиториям пользователя и проверены на открытые задачи и PR.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value">{{ repos | length }}</div>
+                    <div class="stat-label">Репозиториев в выборке</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">{{ issues | length }}</div>
+                    <div class="stat-label">Открытых Issues</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">{{ pull_requests | length }}</div>
+                    <div class="stat-label">Открытых Pull Requests</div>
+                </div>
+            </div>
+        </section>
+
+        {% if errors %}
+        <div class="errors-box">
+            <strong>Часть данных не удалось загрузить:</strong>
+            <ul>
+                {% for err in errors %}
+                <li>{{ err }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <section class="filters-card">
+            <div class="filter-tabs">
+                <a
+                    href="{{ url_for('pages.summary_page', username=target_username, kind='all') }}"
+                    class="filter-tab {{ 'active' if kind_filter == 'all' else '' }}"
+                >
+                    Все ({{ total_items_count if total_items_count is defined else (issues | length + pull_requests | length) }})
+                </a>
+                <a
+                    href="{{ url_for('pages.summary_page', username=target_username, kind='issues') }}"
+                    class="filter-tab {{ 'active' if kind_filter == 'issues' else '' }}"
+                >
+                    Issues ({{ issues | length }})
+                </a>
+                <a
+                    href="{{ url_for('pages.summary_page', username=target_username, kind='prs') }}"
+                    class="filter-tab {{ 'active' if kind_filter == 'prs' else '' }}"
+                >
+                    Pull Requests ({{ pull_requests | length }})
+                </a>
+            </div>
+        </section>
+
+        {% if items %}
+        <section class="items-list" id="summaryItemsList">
+            {% for item in items %}
+            {% set is_pr = item.kind == 'pull_request' %}
+            <article class="item-card">
+                <div class="item-main">
+                    <div class="item-meta-top">
+                        <span class="kind-badge {{ 'kind-pr' if is_pr else 'kind-issue' }}">
+                            {{ 'Pull Request' if is_pr else 'Issue' }}
+                        </span>
+                        {% if item.repo_full_name %}
+                        <span class="repo-pill">{{ item.repo_full_name }}</span>
+                        {% endif %}
+                        {% if item.number is not none %}
+                        <span>#{{ item.number }}</span>
+                        {% endif %}
+                        {% if item.user and item.user.login %}
+                        <span>• автор: {{ item.user.login }}</span>
+                        {% endif %}
+                    </div>
+
+                    {% if item.html_url %}
+                    <a href="{{ item.html_url }}" target="_blank" rel="noopener noreferrer" class="item-title">
+                        {{ item.title or 'Без названия' }}
+                    </a>
+                    {% else %}
+                    <div class="item-title">{{ item.title or 'Без названия' }}</div>
+                    {% endif %}
+
+                    {% if item.labels %}
+                    <div class="item-labels">
+                        {% for lbl in item.labels %}
+                        <span class="label-chip">{{ lbl.name if lbl is mapping else lbl }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="item-side">
+                    <div>{{ item.state or 'open' }}</div>
+                    {% if item.updated_at %}
+                    <div>{{ item.updated_at[:10] }}</div>
+                    {% endif %}
+                    {% if item.html_url %}
+                    <a href="{{ item.html_url }}" target="_blank" rel="noopener noreferrer" class="open-link-btn">
+                        Открыть на GitHub →
+                    </a>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <div class="empty-card">
+            Открытых Issues или Pull Requests по выбранным параметрам не найдено.
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

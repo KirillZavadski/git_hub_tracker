@@ -339,6 +339,27 @@
             justify-content: center;
             gap: 10px;
         }
+
+        .btn-summary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 9px;
+            background-color: var(--accent-color, #556b2f);
+            color: #ffffff;
+            border: 1px solid var(--accent-color, #556b2f);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .btn-summary:hover {
+            background-color: var(--accent-hover, #445625);
+            border-color: var(--accent-hover, #445625);
+        }
     </style>
 </head>
 <body>
@@ -351,6 +372,12 @@
 
             <div class="nav-actions">
                 {% if user and user.is_authenticated %}
+                    <a
+                        href="{{ url_for('pages.summary_page', username=searched_username or user.username) }}"
+                        class="btn-summary"
+                    >
+                        Issues и PR
+                    </a>
                     <a href="{{ url_for('pages.profile_page') }}" class="profile-btn" title="Перейти в профиль">
                         <img
                             src="https://github.com/{{ user.username }}.png?size=64"

@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, request, flash,
 from flask_login import login_user, logout_user, login_required, current_user
 from app import db
 from app.procedures.pages import pages_bp
+from sqlalchemy.exc import SQLAlchemyError
 import requests
 
 def _fetch_github_profile(username: str, token: str | None = None) -> dict | None:
@@ -38,17 +39,17 @@ def profile_page():
     token_saved = False
 
     if request.method == "POST":
-        current_token = (getattr(current_user, "access_token", None) or "").strip()
-        if current_token:
-            token_error = "Токен уже задан."
+        new_token = (request.form.get("access_token") or "").strip()
+        if not new_token:
+            token_error = "Введите ключ доступа."
         else:
-            new_token = (request.form.get("access_token") or "").strip()
-            if not new_token:
-                token_error = "Введите ключ доступа."
-            else:
-                current_user.access_token = new_token
+            current_user.access_token = new_token
+            try:
                 db.session.commit()
                 token_saved = True
+            except SQLAlchemyError:
+                db.session.rollback()
+                token_error = "Не удалось сохранить токен в базе данных."
 
     token = (getattr(current_user, "access_token", None) or "").strip() or None
     github_profile = _fetch_github_profile(current_user.username, token=token)

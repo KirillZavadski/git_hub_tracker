@@ -219,7 +219,7 @@
             color: var(--success-text);
             border: 1px solid var(--success-border);
             border-radius: 10px;
-            padding: 12px 14px;
+            padding: 10px 14px;
             font-size: 13.5px;
             font-weight: 600;
             margin-bottom: 12px;
@@ -242,12 +242,6 @@
             border-color: var(--accent-color);
         }
 
-        .token-input:disabled {
-            background-color: #e6e3d8;
-            color: var(--muted-text);
-            cursor: not-allowed;
-        }
-
         .btn-save-token {
             width: 100%;
             background-color: var(--accent-color);
@@ -261,13 +255,8 @@
             transition: background-color 0.18s ease;
         }
 
-        .btn-save-token:hover:not(:disabled) {
+        .btn-save-token:hover {
             background-color: var(--accent-hover);
-        }
-
-        .btn-save-token:disabled {
-            background-color: #9ba68a;
-            cursor: not-allowed;
         }
 
         .alert-message {
@@ -420,27 +409,21 @@
 
                     {% if has_token %}
                         <div class="token-status-active">Токен уже есть</div>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('pages.profile_page') }}">
                         <input
                             type="password"
+                            name="access_token"
                             class="token-input"
-                            value="••••••••••••••••••••"
-                            disabled
-                            aria-label="Ключ доступа GitHub"
+                            placeholder="{{ 'Введите новый токен для замены' if has_token else 'Вставьте токен (ghp_... или github_pat_...)' }}"
+                            required
+                            autocomplete="off"
                         >
-                        <button type="button" class="btn-save-token" disabled>Токен уже сохранён</button>
-                    {% else %}
-                        <form method="POST" action="{{ url_for('pages.profile_page') }}">
-                            <input
-                                type="password"
-                                name="access_token"
-                                class="token-input"
-                                placeholder="Вставьте токен (ghp_... или github_pat_...)"
-                                required
-                                autocomplete="off"
-                            >
-                            <button type="submit" class="btn-save-token">Сохранить токен</button>
-                        </form>
-                    {% endif %}
+                        <button type="submit" class="btn-save-token">
+                            {{ 'Заменить токен' if has_token else 'Сохранить токен' }}
+                        </button>
+                    </form>
 
                     {% if token_error %}
                         <div class="alert-message alert-error">{{ token_error }}</div>

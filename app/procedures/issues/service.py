@@ -98,6 +98,38 @@ def _github_request(
 
     raise IssueServiceError(response.status_code, github_message, rate_limit=rate_info)
 
+def fetch_repo_issues_and_prs(
+    owner: str,
+    repo: str,
+    token: str | None = None,
+    state: str = "open",
+    page: int = 1,
+    per_page: int = 30,
+) -> dict[str, list[dict]]:
+    data = _github_request(
+        f"/repos/{owner}/{repo}/issues",
+        method="GET",
+        token=token,
+        params={"state": state, "page": page, "per_page": per_page},
+    )
+    if not isinstance(data, list):
+        return {"issues": [], "pull_requests": []}
+
+    issues: list[dict] = []
+    pull_requests: list[dict] = []
+
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        if "pull_request" in item:
+            pull_requests.append(item)
+        else:
+            issues.append(item)
+
+    return {
+        "issues": issues,
+        "pull_requests": pull_requests,
+    }
 
 def fetch_repo_issues(
     owner: str,
